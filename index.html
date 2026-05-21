@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeu de Course NFT</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            border: 1px solid #000;
+            background: #fff;
+        }
+        #score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 24px;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div id="score">Score: 0</div>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let player;
+        let obstacles = [];
+        let score = 0;
+        let gameOver = false;
+
+        class Player {
+            constructor() {
+                this.width = 50;
+                this.height = 50;
+                this.x = canvas.width / 2 - this.width / 2;
+                this.y = canvas.height - this.height - 10;
+                this.color = 'blue';
+                this.speed = 5;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+            }
+            move(direction) {
+                if (direction === 'left' && this.x > 0) this.x -= this.speed;
+                if (direction === 'right' && this.x < canvas.width - this.width) this.x += this.speed;
+            }
+        }
+
+        class Obstacle {
+            constructor(x, y) {
+                this.width = 50;
+                this.height = 50;
+                this.x = x;
+                this.y = y;
+                this.color = 'red';
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+            }
+        }
+
+        function init() {
+            player = new Player();
+            score = 0;
+            obstacles = [];
+            gameOver = false;
+            spawnObstacles();
+            gameLoop();
+        }
+
+        function spawnObstacles() {
+            setInterval(() => {
+                if (!gameOver) {
+                    let x = Math.random() * (canvas.width - 50);
+                    obstacles.push(new Obstacle(x, 0));
+                }
+            }, 1000);
+        }
+
+        function checkCollision() {
+            for (let obs of obstacles) {
+                if (
+                    player.x < obs.x + obs.width &&
+                    player.x + player.width > obs.x &&
+                    player.y < obs.y + obs.height &&
+                    player.y + player.height > obs.y
+                ) {
+                    gameOver = true;
+                }
+            }
+        }
+
+        function updateScore() {
+            if (!gameOver) {
+                score += 1;
+                document.getElementById('score').innerText = 'Score: ' + score;
+            }
+        }
+
+        function gameLoop() {
+            if (gameOver) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.font = '48px Arial';
+                ctx.fillStyle = 'black';
+                ctx.fillText('Game Over', canvas.width / 2 - 100, canvas.height / 2);
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            player.draw();
+            obstacles.forEach(obs => {
+                obs.y += 2;
+                obs.draw();
+            });
+            checkCollision();
+            updateScore();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') player.move('left');
+            if (e.key === 'ArrowRight') player.move('right');
+        });
+
+        init();
+
+
+
+    </script>
+</body>
+</html>
+
